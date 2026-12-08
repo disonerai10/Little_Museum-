@@ -45,7 +45,7 @@ const MP=(()=>{
     const st=ch.presenceState(),seen=new Set();
     for(const k in st){
       const m=st[k][0];
-      if(m&&m.sb)Secret.applyMask(m.sb);
+      if(m&&m.sb){try{Secret.applyMask(m.sb)}catch(e){console.error('secret sync',e)}}
       if(m&&m.id&&m.id!==me.id){seen.add(m.id);if(!remotes.has(m.id)){addRemote(m);sendPos(true)}}
     }
     for(const id of [...remotes.keys()])if(!seen.has(id))dropRemote(id);

@@ -1142,13 +1142,13 @@ function setUpperVisible(v){
     if(sitState.on)charObj.g.position.y=.45;
     if(jumpY>0||jumpV!==0){jumpV-=18*dt;jumpY+=jumpV*dt;if(jumpY<=0){jumpY=0;jumpV=0}}
     charObj.g.position.y=(sitState.on?.45:Secret.groundAt(pos.x,pos.z,charObj.g.position.y))+jumpY;
-    const under=Secret.isUnder(charObj.g.position.y);
-    if(under!==undergroundOn){undergroundOn=under;setUpperVisible(!under)}
+    try{const under=Secret.isUnder(charObj.g.position.y);
+    if(under!==undergroundOn){undergroundOn=under;setUpperVisible(!under)}}catch(e){console.error('secret underground',e)}
     const secretYaw=Secret.update(pos.x,pos.z,dt);
     if(secretYaw!==null)yaw=secretYaw;   // turn the view to face the room when entering
     const pb=document.getElementById('pressb');
     if(pb)pb.style.display=Secret.nearButton(pos.x,pos.z)?'block':'none';
-    if(MP.on)MP.tick(dt,t);
+    if(MP.on){try{MP.tick(dt,t)}catch(e){console.error('multiplayer tick',e)}}
     else if(partner){
     animChar(partner,false,t,dt);
     if(!rom.active){partner.g.rotation.y=lerpAng(partner.g.rotation.y,Math.atan2(pos.x-partnerPos.x,pos.z-partnerPos.z),Math.min(1,dt*2.5));if(partnerDist()<6){partner.armR.rotation.x=-2.7;partner.armR.rotation.z=.3+Math.sin(t*8)*.3}}
