@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little Museum 💗</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="c"></canvas><div id="cross"></div>
+<div id="toast"></div>
+
+<div class="screen on" id="landing">
+  <h1>Little Museum 💗</h1>
+  <div class="sub">A little place for all our favourite memories.</div>
+  <div><button onclick="show('create')">Create Your Museum</button><button class="alt" onclick="openExplore()">Explore a Museum</button></div>
+  <div style="margin-top:14px;font-size:.85rem"><span id="who"></span> <a href="#" id="signin-link" onclick="authModal();return false" style="color:var(--rose)">Sign in</a></div>
+</div>
+
+<div class="screen" id="create"><div class="card">
+  <h2>Create your museum ✨</h2>
+  <label>Museum name</label><input id="f-name" value="Our Little Museum">
+  <label>Description</label><textarea id="f-desc" rows="2">Every moment with you, hung on the wall.</textarea>
+  <label>Cover image (JPG, PNG or WEBP)</label><input id="f-cover" type="file" accept="image/jpeg,image/png,image/webp">
+  <div class="row"><div><label>Theme</label><select id="f-theme" onchange="applyTheme()"><option>romantic</option><option>vintage</option><option>dreamy</option><option>minimalist</option><option>pastel</option></select></div>
+  <div><label>Layout</label><select id="f-layout"><option value="cozy">Cozy room</option><option value="hall">Long gallery</option><option value="grand">Grand square</option></select></div></div>
+  <div class="row"><div><label>Walls</label><input id="f-wall" type="color" value="#f9d5e0"></div><div><label>Floor</label><input id="f-floor" type="color" value="#c9955f"></div></div>
+  <label>Who can see it?</label><select id="f-public"><option value="1">Public – listed in Explore</option><option value="0">Private – only people with my link</option></select>
+  <label>Background music</label><select id="f-music"><option value="0">Soft lullaby</option><option value="1">Dreamy pads</option><option value="2">Music box</option><option value="-1">None</option></select>
+  <div style="text-align:center;margin-top:14px"><button onclick="createMuseum()">Build it 💞</button><button class="alt" onclick="show('landing')">Back</button></div>
+</div></div>
+
+<div class="screen bottom" id="chars"><div class="card" style="max-width:420px;text-align:center;background:#fffaf7dd">
+  <h2>Choose your character 💫</h2>
+  <p style="margin:0 0 12px;font-size:.95rem">Who would you like to explore as?</p>
+  <div class="charbtns"><button id="c-male" class="alt sel" onclick="selChar('male')">🙋‍♂️ Male</button><button id="c-female" class="alt" onclick="selChar('female')">🙋‍♀️ Female</button></div>
+  <div style="margin-top:10px"><button onclick="startMuseum()">Enter museum 🚪</button><button class="alt" onclick="show('landing')">Back</button></div>
+</div></div>
+
+<div id="hud"><div><div id="hint">Click to look · WASD to move · E to interact</div><div id="online" style="display:none">👥 1 here</div></div>
+  <div class="hbtns"><button id="addbtn" class="alt" onclick="addMemory()">＋ Memory</button><button class="alt" onclick="saveMuseum()">Save</button><button class="alt" onclick="shareLink()">Share 🔗</button><button class="alt" onclick="zoomBy(.85)">🔍+</button><button class="alt" onclick="zoomBy(1.18)">🔍−</button><button id="viewbtn" class="alt" onclick="toggleView()">👁 First person</button><button id="fxs" class="alt" onclick="toggleFx('sound')">🔊 Sound on</button><button id="fxv" class="alt" onclick="toggleFx('visual')">✨ Effects on</button><button id="fxm" class="alt" onclick="toggleFx('music')">🎶 Romance music off</button><button class="alt" onclick="toggleFS()">⛶ Full screen</button><button class="alt" onclick="leave()">Main menu</button></div></div>
+
+<div id="chat"><div id="chatlog"></div><input id="chatin" maxlength="140" autocomplete="off" placeholder="Press Enter to chat…"></div>
+<div id="joy"><div id="joyk"></div></div>
+<button id="act" onclick="interact()">＋ Add photo</button>
+<button id="pressb" class="alt" onclick="Secret.press(pos.x,pos.z)">🔘 Press</button>
+<button id="jumpb" onclick="jump()">⤴ Jump</button>
+<div id="rreq"><span id="rreq-t"></span><div><button onclick="MP.answer(true)">Yes 💗</button><button class="alt" onclick="MP.answer(false)">Not now</button></div></div>
+<div id="romb">
+  <button id="kissbtn" onclick="romStart('kiss')">💋 Kiss</button>
+  <button id="hugbtn" onclick="romStart('hug')">❤️ Hug</button>
+  <button id="holdbtn" onclick="MP.holdAsk()">🤝 Hold hands</button>
+  <button id="propbtn" onclick="MP.propose()">💍 Propose</button>
+  <button id="letgobtn" class="alt" onclick="MP.letGo()">🖐 Let go</button>
+  <button id="stopbtn" class="alt" onclick="romCancel()">✖ Stop</button>
+</div>
+
+<div class="modal" id="guide"><div class="card" style="text-align:center">
+  <h2>How to explore 🌷</h2>
+  <p id="g-txt" style="text-align:left;line-height:1.6;font-size:.95rem"></p>
+  <div style="text-align:center"><button onclick="closeGuide()">Let's go 💗</button></div>
+</div></div>
+
+<div class="modal" id="m-view"><div class="card" style="text-align:center">
+  <img id="v-img"><video id="v-vid" controls playsinline style="display:none;max-width:100%;max-height:50vh;border-radius:12px"></video><h2 id="v-title"></h2><p id="v-msg"></p>
+  <div><button id="v-rep" class="alt">Replace</button><button id="v-del" class="alt">Delete</button><button onclick="closeM()">Close</button></div>
+</div></div>
+
+<div class="modal" id="m-add"><div class="card">
+  <h2 id="a-h">Add a memory 📷</h2>
+  <label>Photo or video (JPG, PNG, WEBP, MP4, WEBM)</label>
+  <input id="a-img" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
+  <div class="err-txt" id="a-err"></div>
+  <div id="a-clip" style="display:none;margin-top:6px">
+    <video id="a-vid" controls muted playsinline style="width:100%;max-height:200px;border-radius:12px;background:#000"></video>
+    <label>Start: <span id="a-st">0.0</span> s</label><input id="a-start" type="range" min="0" max="0" step="0.1" value="0">
+    <label>End: <span id="a-en">0.0</span> s</label><input id="a-end" type="range" min="0" max="0" step="0.1" value="0">
+    <div class="err-txt" id="a-clipinfo"></div>
+    <div style="text-align:center"><button id="a-clipbtn" class="alt" onclick="makeClip()">Cut this clip ✂️</button></div>
+  </div>
+  <div id="a-prevwrap" style="display:none;text-align:center;margin-top:6px"><img id="a-prev" style="max-height:170px;max-width:100%;border-radius:12px;border:6px solid #fff;box-shadow:0 4px 12px #0002"></div>
+  <label>Title</label><input id="a-title">
+  <label>Message</label><textarea id="a-msg" rows="2"></textarea>
+  <div style="text-align:center;margin-top:12px"><button id="a-ok" onclick="saveMemory()" disabled>Hang it up</button><button class="alt" onclick="closeM()">Cancel</button></div>
+  <div class="busy" id="a-busy"><div class="spin"></div><span>Uploading your photo…</span></div>
+</div></div>
+
+<div class="modal" id="m-ex"><div class="card"><h2>Explore museums 🏛️</h2><div class="list" id="exlist"></div><div style="text-align:center"><button class="alt" onclick="closeM()">Close</button></div></div></div>
+<div class="modal" id="m-auth"><div class="card"><h2>Sign in</h2><label>Email</label><input id="u-mail" type="email"><label>Password</label><input id="u-pass" type="password">
+  <div style="text-align:center;margin-top:12px"><button onclick="auth()">Sign in</button><button class="alt" onclick="closeM()">Close</button></div><p id="u-msg"></p></div></div>
+
+<script src="script.js"></script>
+<script src="multiplayer.js"></script>
+<script src="secret.js"></script>
+</body></html>
