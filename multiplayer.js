@@ -251,5 +251,5 @@ const MP=(()=>{
     holdLink=null;toast('You let go 🖐');
   }
 
-  return{secretChanged,remote:id=>remotes.get(id),propose,propStop,say:t=>send('chat',{text:t,name:me.name}),typing:t=>send('typing',{text:t}),get on(){return enabled()},enabled,join,leave,reattach,tick,ask,answer,stopped,announceChange,holdAsk,letGo,get count(){return remotes.size+1}};
+  return{secretChanged,groups:()=>[...remotes.values()].map(r=>r.char.g),remote:id=>remotes.get(id),propose,propStop,say:t=>send('chat',{text:t,name:me.name}),typing:t=>send('typing',{text:t}),get on(){return enabled()},enabled,join,leave,reattach,tick,ask,answer,stopped,announceChange,holdAsk,letGo,get count(){return remotes.size+1}};
 })();

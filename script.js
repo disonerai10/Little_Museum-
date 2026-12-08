@@ -52,7 +52,8 @@ const hearts=[];let heartTex=null;
 
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==id));
-  hudOff();
+  $('c').style.pointerEvents='none';   // menus must receive clicks, not the 3D canvas
+  try{hudOff()}catch(e){console.error(e)}
   mode=id=='chars'?'chars':'landing';
 }
 function hudOff(){
@@ -544,6 +545,8 @@ addEventListener('hashchange',loadShared);
 
 /* ---------- entering / leaving ---------- */
 function enter(m){
+  $('c').style.pointerEvents='auto';   // museum needs the canvas for looking and clicking
+  undergroundOn=false;
   sitState.on=false;sitState.seat=null;
   closeM();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   museum=m;mode='museum';build(m);
@@ -1092,6 +1095,12 @@ function blocked(x,z){
 
 /* ---------- loop ---------- */
 const clk=new THREE.Clock();
+let undergroundOn=false;
+// While underground, hide the upper room (floor, walls, lights stay) so only the basement shows.
+function setUpperVisible(v){
+  const keep=new Set([charObj&&charObj.g,partner&&partner.g,...MP.groups()]);
+  S.children.forEach(c=>{if(c.isLight||keep.has(c)||Secret.owns(c))return;c.visible=v});
+}
 (function loop(){
   requestAnimationFrame(loop);
   const dt=Math.min(clk.getDelta(),.05),t=clk.elapsedTime;
@@ -1133,6 +1142,8 @@ const clk=new THREE.Clock();
     if(sitState.on)charObj.g.position.y=.45;
     if(jumpY>0||jumpV!==0){jumpV-=18*dt;jumpY+=jumpV*dt;if(jumpY<=0){jumpY=0;jumpV=0}}
     charObj.g.position.y=(sitState.on?.45:Secret.groundAt(pos.x,pos.z,charObj.g.position.y))+jumpY;
+    const under=Secret.isUnder(charObj.g.position.y);
+    if(under!==undergroundOn){undergroundOn=under;setUpperVisible(!under)}
     const secretYaw=Secret.update(pos.x,pos.z,dt);
     if(secretYaw!==null)yaw=secretYaw;   // turn the view to face the room when entering
     const pb=document.getElementById('pressb');

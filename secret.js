@@ -186,5 +186,5 @@ const Secret=(()=>{
 
   function maxZ(){return halfD-.8}
 
-  return{build,update,press,nearButton,groundAt,mask,applyMask,maxZ,holeRect:stairRect,get opened(){return opened}};
+  return{build,update,press,nearButton,groundAt,mask,applyMask,maxZ,holeRect:stairRect,isUnder:y=>y<-.3,owns:o=>o===root,get opened(){return opened}};
 })();
